@@ -130,3 +130,15 @@ class SKNodePhysicsBodyObstaclesTest {
         assertEquals(-1f, obstacles[0].vertices[0].x, 0.001f)
     }
 }
+
+class SKSpriteTextureObstaclesTest {
+    @Test
+    fun `nodes that aren't sprites with a texture are skipped`() {
+        val scene = SKScene(SKVector2(100f, 100f))
+        val plain = SKNode().also { scene.addChild(it) }
+        val colored = SKSpriteNode(size = SKVector2(10f, 10f)).also { scene.addChild(it) }
+
+        assertEquals(0, obstaclesFromSpriteTextures(listOf(plain, colored), 1f).size)
+        assertEquals(0, obstaclesFromSpriteTextures(emptyList(), 1f).size)
+    }
+}

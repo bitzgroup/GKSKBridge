@@ -91,8 +91,16 @@ Two deviation categories recur throughout and are called out once here rather th
   framework crashes. The vertices use the node's current transform, while Apple's use the one its
   physics engine last synced, which lags behind a node moved after its body joined the scene until
   the next frame.
-- **Not implemented yet:** `obstacles(fromSpriteTextures:accuracy:)` (needs alpha-outline tracing)
-  — see `docs/PARITY_GAP_PLAN.md` (K2).
+- **`obstaclesFromSpriteTextures(sprites, accuracy)`** is Apple's
+  `obstacles(fromSpriteTextures:accuracy:)`, a top-level function for the same reason. Each
+  obstacle is the sprite's texture outline as SpriteKit for Android's `spriteTextureOutline` traces
+  it — the way a texture physics body is shaped, as Apple's tracing is — straightened to within
+  `accuracy` points (lower values give more vertices, as Apple documents), counterclockwise, then
+  taken through the sprite's and its ancestors' transforms as `obstaclesFromNodeBounds` does.
+  Nodes that aren't sprites with a texture, or whose texture is too nearly transparent to trace,
+  give no obstacle. Apple's own function couldn't be recorded: on the iOS/tvOS 27.2 simulators it
+  crashes for any sprite with a texture (its internal texture body fails to build), and for an
+  empty list on iOS, so this follows Apple's documentation.
 
 ## Tile maps from noise (`tileMapNodes`)
 
