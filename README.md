@@ -15,7 +15,9 @@ inside either sibling library, and how it depends on both without vendoring copi
 The full [`docs/ROADMAP.md`](docs/ROADMAP.md) plan is complete: entity ↔ node association
 (`GKSKNodeComponent`, `SKNode.entity`), a scene container (`GKScene`), and an agent-steering-to-node
 sync helper (`GKAgentNodeComponent`) are implemented and tested, plus — from a later Apple-parity
-pass — `GKSKNodeComponent` as a `GKAgentDelegate` and `obstaclesFromNodeBounds`.
+pass — `GKSKNodeComponent` as a `GKAgentDelegate`, `obstaclesFromNodeBounds`,
+`obstaclesFromNodePhysicsBodies`, `obstaclesFromSpriteTextures`, `tileMapNodes` and
+`SKTexture(noiseMap)`.
 
 ## Requirements
 
@@ -49,7 +51,8 @@ bitzgroup/
 GameplayKit/SpriteKit sibling projects, whose build scripts misresolve `$rootDir`-relative paths
 against this repo's root. See [`CLAUDE.md`](CLAUDE.md#commands).)
 
-See [`CLAUDE.md`](CLAUDE.md) for the full command reference and project structure.
+See [`CLAUDE.md`](CLAUDE.md) for the full command reference and project structure, and
+[`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request.
 
 ## Usage
 
@@ -119,6 +122,32 @@ class GameScene(size: Vector2, private val gkScene: GKScene) : SKScene(size) {
 ```kotlin
 // One GKPolygonObstacle per node, from its bounds — Apple's SKNode.obstacles(fromNodeBounds:).
 val graph = GKObstacleGraph(obstaclesFromNodeBounds(wallNodes), bufferRadius = 8f)
+
+// Or from their physics bodies' outlines — Apple's SKNode.obstacles(fromNodePhysicsBodies:).
+val bodyObstacles = obstaclesFromNodePhysicsBodies(wallNodes)
+
+// Or from their textures' outlines, within 2 points — Apple's
+// SKNode.obstacles(fromSpriteTextures:accuracy:).
+val textureObstacles = obstaclesFromSpriteTextures(wallSprites, accuracy = 2f)
+```
+
+### Tile maps from noise
+
+```kotlin
+// Water everywhere, sand from -0.2 up, grass from 0.3 up: one stacked map per tile group —
+// Apple's SKTileMapNode.tileMapNodes(tileSet:columns:rows:tileSize:from:tileTypeNoiseMapThresholds:).
+val noiseMap = GKNoiseMap(GKNoise(GKPerlinNoiseSource()), sampleCount = Vector2Int(64, 64))
+val layers = tileMapNodes(terrain, columns = 64, rows = 64, tileSize = Vector2(32f, 32f), from = noiseMap,
+    tileTypeNoiseMapThresholds = listOf(-0.2, 0.3))
+layers.forEach(scene::addChild)
+```
+
+### Textures from noise
+
+```kotlin
+// One gray pixel per sample, black at -1 to white at 1 — Apple's SKTexture(noiseMap:).
+val noiseMap = GKNoiseMap(GKNoise(GKPerlinNoiseSource()), sampleCount = Vector2Int(128, 128))
+val ground = SKSpriteNode(texture = SKTexture(noiseMap = noiseMap), size = Vector2(512f, 512f))
 ```
 
 ### `Vector2` bridge
