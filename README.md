@@ -16,7 +16,8 @@ The full [`docs/ROADMAP.md`](docs/ROADMAP.md) plan is complete: entity ↔ node 
 (`GKSKNodeComponent`, `SKNode.entity`), a scene container (`GKScene`), and an agent-steering-to-node
 sync helper (`GKAgentNodeComponent`) are implemented and tested, plus — from a later Apple-parity
 pass — `GKSKNodeComponent` as a `GKAgentDelegate`, `obstaclesFromNodeBounds`,
-`obstaclesFromNodePhysicsBodies`, `tileMapNodes` and `SKTexture(noiseMap)`.
+`obstaclesFromNodePhysicsBodies`, `obstaclesFromSpriteTextures`, `tileMapNodes` and
+`SKTexture(noiseMap)`.
 
 ## Requirements
 
@@ -124,6 +125,10 @@ val graph = GKObstacleGraph(obstaclesFromNodeBounds(wallNodes), bufferRadius = 8
 
 // Or from their physics bodies' outlines — Apple's SKNode.obstacles(fromNodePhysicsBodies:).
 val bodyObstacles = obstaclesFromNodePhysicsBodies(wallNodes)
+
+// Or from their textures' outlines, within 2 points — Apple's
+// SKNode.obstacles(fromSpriteTextures:accuracy:).
+val textureObstacles = obstaclesFromSpriteTextures(wallSprites, accuracy = 2f)
 ```
 
 ### Tile maps from noise
